@@ -1,0 +1,17 @@
+# Configuracion de Render: describe la app completa.
+# Render leera este archivo cuando conectes el repo.
+services:
+  - type: web
+    name: loop
+    runtime: python
+    plan: free
+    region: oregon   # mas cercano a Sudamerica entre los gratuitos
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn popup_site.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: SECRET_KEY
+        generateValue: true   # Render generara un secreto aleatorio
+      - key: WEB_CONCURRENCY
+        value: 2

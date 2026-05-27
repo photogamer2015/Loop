@@ -1,0 +1,120 @@
+============================================================
+  COMO CONFIGURAR EL LOGIN CON GOOGLE (5 minutos)
+============================================================
+
+Sin este paso, el boton de Google NO funcionara.
+
+------------------------------------------------------------
+PASO 1: Crear un proyecto en Google Cloud
+------------------------------------------------------------
+
+1. Entra a: https://console.cloud.google.com/
+2. Si es tu primera vez, acepta los terminos.
+3. Arriba a la izquierda, junto al logo, hay un selector
+   de proyecto. Haz clic y luego en "NUEVO PROYECTO".
+4. Nombre del proyecto: "Loop" (o el que quieras).
+5. Crear.
+
+------------------------------------------------------------
+PASO 2: Configurar la pantalla de consentimiento
+------------------------------------------------------------
+
+1. Menu lateral (las 3 lineas) > "APIs y servicios"
+   > "Pantalla de consentimiento de OAuth".
+2. Tipo de usuario: "Externo". Crear.
+3. Llena los campos obligatorios:
+   - Nombre de la app: Loop
+   - Correo de asistencia: tu correo
+   - Correo del desarrollador: tu correo
+4. GUARDAR Y CONTINUAR.
+5. En "Permisos" (Scopes), no agregues nada. Continuar.
+6. En "Usuarios de prueba", agrega tu propio correo
+   de Gmail (el que vas a usar para entrar a Loop).
+   Sin esto, Google te bloqueara porque la app esta
+   en modo "test".
+7. GUARDAR Y CONTINUAR. Volver al panel.
+
+------------------------------------------------------------
+PASO 3: Crear las credenciales OAuth
+------------------------------------------------------------
+
+1. Menu lateral > "APIs y servicios" > "Credenciales".
+2. Arriba: "+ CREAR CREDENCIALES" > "ID de cliente OAuth".
+3. Tipo de aplicacion: "Aplicacion web".
+4. Nombre: "Loop local" (o el que quieras).
+5. En "URIs de redireccionamiento autorizados", agrega
+   EXACTAMENTE esta URL (con la barra final):
+
+       http://127.0.0.1:8000/accounts/google/login/callback/
+
+6. Tambien puedes agregar (opcional, por si entras desde
+   "localhost" en vez de "127.0.0.1"):
+
+       http://localhost:8000/accounts/google/login/callback/
+
+7. CREAR. Google te mostrara dos valores:
+   - Client ID  (algo tipo 1234567890-abc.apps.googleusercontent.com)
+   - Client secret  (algo tipo GOCSPX-xxxxxxxxxxxxx)
+
+   COPIALOS. Si los pierdes, los puedes ver de nuevo
+   en "Credenciales" haciendo clic en tu OAuth client.
+
+------------------------------------------------------------
+PASO 4: Pegar las credenciales en Loop
+------------------------------------------------------------
+
+1. Abre el archivo "ABRIR_POP_UP.bat" con el Bloc de notas
+   (clic derecho > "Editar" o "Abrir con Bloc de notas").
+2. Busca estas dos lineas:
+
+       set GOOGLE_CLIENT_ID=PEGA_AQUI_TU_CLIENT_ID
+       set GOOGLE_CLIENT_SECRET=PEGA_AQUI_TU_CLIENT_SECRET
+
+3. Reemplaza PEGA_AQUI_TU_CLIENT_ID con tu Client ID.
+4. Reemplaza PEGA_AQUI_TU_CLIENT_SECRET con tu Client secret.
+5. Guarda el archivo.
+
+------------------------------------------------------------
+PASO 5: Probar
+------------------------------------------------------------
+
+1. Haz doble clic en ABRIR_POP_UP.bat.
+2. Espera a que diga "Starting development server at
+   http://127.0.0.1:8000/".
+3. Abre Chrome y entra a: http://127.0.0.1:8000/
+4. Te redirige a la pantalla de login. Haz clic en
+   "Continuar con Google".
+5. Elige tu cuenta de Gmail (la misma que pusiste como
+   "usuario de prueba" en el paso 2).
+6. Listo. Ya estas dentro de Loop.
+
+------------------------------------------------------------
+PROBLEMAS COMUNES
+------------------------------------------------------------
+
+* "Error 400: redirect_uri_mismatch"
+  La URL de redireccion no coincide. Revisa que tengas
+  EXACTAMENTE esta en Google Cloud:
+      http://127.0.0.1:8000/accounts/google/login/callback/
+  (con la barra final, sin espacios)
+
+* "Acceso bloqueado: esta app no esta verificada"
+  Te falto agregar tu correo como usuario de prueba en
+  la pantalla de consentimiento (Paso 2 punto 6).
+
+* El boton de Google no aparece y dice "Google OAuth aun
+  no esta configurado"
+  No pegaste las credenciales en el .bat, o cerraste el
+  .bat y lo abriste sin las variables.
+
+------------------------------------------------------------
+NOTAS
+------------------------------------------------------------
+
+- Por ahora la app solo permite login con Google, no
+  usuario/contrasena.
+- Tus canciones se guardan asociadas a tu correo de
+  Google. Si entras con otra cuenta, no las veras.
+- La base de datos db.sqlite3 contiene tus usuarios,
+  canciones y playlists. No la borres si quieres
+  conservarlas.

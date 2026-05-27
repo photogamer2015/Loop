@@ -1,0 +1,37 @@
+{% extends "popup/auth_base.html" %}
+
+{% block title %}Iniciar sesion{% endblock %}
+
+{% block content %}
+    <h1>Iniciar sesion</h1>
+    <p class="lead">Entra para escuchar tu musica, favoritos y playlists.</p>
+
+    {% if form.non_field_errors %}
+        {% for err in form.non_field_errors %}
+            <p class="form-error">{{ err }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ form.username.id_for_label }}">Nombre de usuario</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <ul class="errors">{% for err in form.username.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        <div class="field">
+            <label for="{{ form.password.id_for_label }}">Contrasena</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+                <ul class="errors">{% for err in form.password.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        <button type="submit" class="submit-btn">Entrar</button>
+    </form>
+
+    <p class="auth-switch">
+        No tienes cuenta? <a href="{% url 'popup:signup' %}">Crear una cuenta</a>
+    </p>
+{% endblock %}

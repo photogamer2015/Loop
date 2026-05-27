@@ -1,0 +1,44 @@
+{% extends "popup/auth_base.html" %}
+
+{% block title %}Crear cuenta{% endblock %}
+
+{% block content %}
+    <h1>Crear cuenta</h1>
+    <p class="lead">Elige un usuario y contrasena para empezar a usar Loop.</p>
+
+    {% if form.non_field_errors %}
+        {% for err in form.non_field_errors %}
+            <p class="form-error">{{ err }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ form.username.id_for_label }}">Nombre de usuario</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <ul class="errors">{% for err in form.username.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        <div class="field">
+            <label for="{{ form.password1.id_for_label }}">Contrasena</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+                <ul class="errors">{% for err in form.password1.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        <div class="field">
+            <label for="{{ form.password2.id_for_label }}">Confirmar contrasena</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+                <ul class="errors">{% for err in form.password2.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        <button type="submit" class="submit-btn">Crear cuenta</button>
+    </form>
+
+    <p class="auth-switch">
+        Ya tienes cuenta? <a href="{% url 'popup:login' %}">Inicia sesion</a>
+    </p>
+{% endblock %}

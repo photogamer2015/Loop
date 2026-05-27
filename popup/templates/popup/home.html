@@ -1,0 +1,574 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'popup/styles.css' %}">
+</head>
+<body class="app-body">
+    <div class="bg-orb bg-orb--one"></div>
+    <div class="bg-orb bg-orb--two"></div>
+    <div class="bg-orb bg-orb--three"></div>
+
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="brand-mark" aria-hidden="true">
+                <span>L</span>
+            </div>
+            <div>
+                <p class="eyebrow">Loop / Audio Lab</p>
+                <h1>Hola, {{ name }}</h1>
+            </div>
+        </div>
+        <a class="ghost-link" href="{% url 'popup:forget_name' %}">
+            <span class="ghost-link__dot"></span>
+            Cerrar sesion
+        </a>
+    </header>
+
+    <main class="layout">
+        {% if messages %}
+            <section class="messages" id="messages">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </section>
+        {% else %}
+            <section class="messages" id="messages"></section>
+        {% endif %}
+
+        <section class="upload-band">
+            <div class="upload-intro">
+                <span class="tag">Convertir / Subir</span>
+                <h2>Tu estudio de audio</h2>
+                <p>Pega una URL de YouTube, sube un MP4 para convertirlo, o sube directamente tu MP3. Loop lo guarda como cancion lista para escuchar.</p>
+            </div>
+            <div class="convert-forms">
+                <form method="post" class="url-form convert-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_kind" value="url">
+                    <div class="form-icon" aria-hidden="true">URL</div>
+                    <input name="url_title" type="text" placeholder="Nombre de la cancion (opcional)">
+                    <input name="audio_url" type="url" placeholder="Pega la URL de YouTube" required>
+                    <button type="submit">Convertir</button>
+                </form>
+                <form method="post" enctype="multipart/form-data" class="upload-form convert-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_kind" value="upload">
+                    <div class="form-icon form-icon--alt" aria-hidden="true">FILE</div>
+                    <input name="title" type="text" placeholder="Nombre de la cancion (opcional)">
+                    <label class="file-drop">
+                        <input name="video" type="file" accept="audio/mp3,audio/mpeg,video/mp4,.mp3,.mp4" required>
+                        <span class="file-drop__label">
+                            <strong>Elegir MP3 o MP4</strong>
+                            <small>Arrastra o haz clic para seleccionar</small>
+                        </span>
+                    </label>
+                    <button type="submit">Subir</button>
+                </form>
+                <p class="processing-note" id="processing-note">
+                    <span class="loader-dot"></span>
+                    Procesando... esto puede tardar un poco si el video es largo.
+                </p>
+            </div>
+        </section>
+
+        <section class="split-grid">
+            <div class="music-section">
+                <div class="section-heading">
+                    <h2>Mi musica</h2>
+                    <span class="count-pill">{{ tracks|length }} cancion(es)</span>
+                </div>
+
+                {% for track in tracks %}
+                    <article class="track-card" data-track-id="{{ track.id }}" data-audio-url="{% if track.audio %}{{ track.audio.url }}{% endif %}" data-track-title="{{ track.title }}">
+                        <div class="track-info">
+                            <h3>{{ track.title }}</h3>
+                            <p>
+                                Guardada el {{ track.created_at|date:"d/m/Y H:i" }}
+                                {% if track.source_url %} &middot; desde URL{% endif %}
+                            </p>
+                        </div>
+                        {% if track.audio %}
+                            <button class="track-play play-track" type="button" data-track-id="{{ track.id }}" data-title="{{ track.title }}" data-url="{{ track.audio.url }}">
+                                <span class="play-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                                </span>
+                                <span>
+                                    <strong>{{ track.title }}</strong>
+                                    <small>Reproducir en Loop</small>
+                                </span>
+                            </button>
+                        {% endif %}
+                        <form method="post" action="{% url 'popup:update_track' track.id %}" class="edit-track-form ajax-form" data-action="update">
+                            {% csrf_token %}
+                            <input name="title" type="text" value="{{ track.title }}" maxlength="160" aria-label="Editar nombre de {{ track.title }}">
+                            <button type="submit">Actualizar</button>
+                        </form>
+                        <div class="track-actions">
+                            <form method="post" action="{% url 'popup:toggle_favorite' track.id %}" class="ajax-form favorite-form" data-action="favorite">
+                                {% csrf_token %}
+                                <button class="icon-button {% if track.favorite %}is-active{% endif %}" type="submit" title="Favorito">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 17.3l-5.4 3.3 1.5-6.2-4.8-4.1 6.3-.5L12 4l2.4 5.8 6.3.5-4.8 4.1 1.5 6.2z"/></svg>
+                                    <span>{% if track.favorite %}Favorito{% else %}Marcar{% endif %}</span>
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'popup:add_to_playlist' %}" class="playlist-add ajax-form" data-action="add-playlist">
+                                {% csrf_token %}
+                                <input type="hidden" name="track_id" value="{{ track.id }}">
+                                <select name="playlist_id" aria-label="Playlist" {% if not playlists %}disabled{% endif %}>
+                                    {% for playlist in playlists %}
+                                        <option value="{{ playlist.id }}">{{ playlist.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" {% if not playlists %}disabled{% endif %}>Agregar</button>
+                            </form>
+                            <form method="post" action="{% url 'popup:delete_track' track.id %}" class="delete-track-form ajax-form" data-action="delete">
+                                {% csrf_token %}
+                                <button class="danger-button" type="submit" data-track-title="{{ track.title }}">Eliminar</button>
+                            </form>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="empty-state">
+                        <div class="empty-state__icon" aria-hidden="true">~</div>
+                        <h3>Aun no tienes canciones</h3>
+                        <p>Convierte tu primera URL o sube un archivo y aparecera aqui.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <aside class="side-panel">
+                <section id="favorites-panel">
+                    <h2>Favoritos</h2>
+                    <div class="mini-list" id="favorites-list">
+                        {% for track in favorite_tracks %}
+                            <button class="mini-track play-track" type="button" data-track-id="{{ track.id }}" data-title="{{ track.title }}" data-url="{{ track.audio.url }}">
+                                <span class="mini-track__star" aria-hidden="true">*</span>
+                                {{ track.title }}
+                            </button>
+                        {% empty %}
+                            <p class="muted empty-favorites">Marca canciones para verlas aqui.</p>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section>
+                    <h2>Playlists</h2>
+                    <form method="post" action="{% url 'popup:create_playlist' %}" class="playlist-form ajax-form" data-action="create-playlist">
+                        {% csrf_token %}
+                        <input name="playlist_name" type="text" placeholder="Nueva playlist" maxlength="120">
+                        <button type="submit">Crear</button>
+                    </form>
+
+                    {% for playlist in playlists %}
+                        <div class="playlist-box" data-playlist-id="{{ playlist.id }}">
+                            <h3>{{ playlist.name }}</h3>
+                            <div class="mini-list">
+                            {% for track in playlist.tracks.all %}
+                                <button class="mini-track play-track" type="button" data-track-id="{{ track.id }}" data-title="{{ track.title }}" data-url="{{ track.audio.url }}">{{ track.title }}</button>
+                            {% empty %}
+                                <p class="muted">Sin canciones todavia.</p>
+                            {% endfor %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="muted">Crea una playlist para organizar tu musica.</p>
+                    {% endfor %}
+                </section>
+            </aside>
+        </section>
+    </main>
+
+    <footer class="loop-player" id="loop-player">
+        <div class="player-track">
+            <span class="player-art" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
+            </span>
+            <div class="player-track__meta">
+                <strong id="player-title">Elige una cancion</strong>
+                <small id="player-state">Loop esta listo</small>
+            </div>
+        </div>
+        <div class="player-controls">
+            <div class="player-buttons">
+                <button type="button" class="player-button" id="prev-button" title="Cancion anterior">&laquo;</button>
+                <button type="button" class="player-button seek-btn" id="back-button" title="Retroceder 10 segundos" aria-label="Retroceder 10 segundos">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12.5 3v2.05A7 7 0 1 1 5 12H3a9 9 0 1 0 9.5-8.95V1L8 5l4.5 4z"/></svg>
+                    <span>10s</span>
+                </button>
+                <button type="button" class="player-button main-player-button" id="play-button" title="Reproducir / Pausar">
+                    <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button type="button" class="player-button seek-btn" id="forward-button" title="Adelantar 10 segundos" aria-label="Adelantar 10 segundos">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11.5 3v2.05A7 7 0 1 0 19 12h2a9 9 0 1 1-9.5-8.95V1L16 5l-4.5 4z"/></svg>
+                    <span>10s</span>
+                </button>
+                <button type="button" class="player-button" id="next-button" title="Cancion siguiente">&raquo;</button>
+            </div>
+            <div class="seek-row">
+                <span id="current-time">0:00</span>
+                <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progreso">
+                <span id="duration-time">0:00</span>
+            </div>
+        </div>
+        <div class="player-extra">
+            <div class="volume-wrap">
+                <span aria-hidden="true">VOL</span>
+                <input id="volume-bar" type="range" min="0" max="1" value="0.9" step="0.05" aria-label="Volumen">
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const audio = new Audio();
+        let queue = [];
+        let currentIndex = -1;
+        const playerTitle = document.getElementById('player-title');
+        const playerState = document.getElementById('player-state');
+        const playButton = document.getElementById('play-button');
+        const seekBar = document.getElementById('seek-bar');
+        const currentTime = document.getElementById('current-time');
+        const durationTime = document.getElementById('duration-time');
+        const volumeBar = document.getElementById('volume-bar');
+
+        const playIconSVG = '<svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
+        const pauseIconSVG = '<svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+
+        function formatTime(value) {
+            if (!Number.isFinite(value)) return '0:00';
+            const minutes = Math.floor(value / 60);
+            const seconds = Math.floor(value % 60).toString().padStart(2, '0');
+            return `${minutes}:${seconds}`;
+        }
+
+        function collectQueue() {
+            queue = Array.from(document.querySelectorAll('.track-card[data-audio-url]')).map((card) => ({
+                id: card.dataset.trackId,
+                title: card.dataset.trackTitle,
+                url: card.dataset.audioUrl,
+            })).filter((track) => track.url);
+        }
+
+        function markActiveTrack() {
+            document.querySelectorAll('.track-card, .mini-track').forEach((item) => item.classList.remove('is-playing'));
+            if (currentIndex < 0 || !queue[currentIndex]) return;
+            document.querySelectorAll(`[data-track-id="${queue[currentIndex].id}"]`).forEach((item) => item.classList.add('is-playing'));
+        }
+
+        function playTrackById(trackId) {
+            collectQueue();
+            const index = queue.findIndex((track) => track.id === String(trackId));
+            if (index === -1) return;
+            currentIndex = index;
+            const track = queue[currentIndex];
+            if (audio.src !== new URL(track.url, window.location.href).href) {
+                audio.src = track.url;
+            }
+            playerTitle.textContent = track.title;
+            playerState.textContent = 'Reproduciendo';
+            audio.play();
+            markActiveTrack();
+        }
+
+        function playCurrent() {
+            if (currentIndex === -1) {
+                collectQueue();
+                if (!queue.length) return;
+                currentIndex = 0;
+                audio.src = queue[0].url;
+                playerTitle.textContent = queue[0].title;
+            }
+            audio.play();
+        }
+
+        function playNext(direction = 1) {
+            collectQueue();
+            if (!queue.length) return;
+            currentIndex = currentIndex === -1 ? 0 : (currentIndex + direction + queue.length) % queue.length;
+            audio.src = queue[currentIndex].url;
+            playerTitle.textContent = queue[currentIndex].title;
+            playerState.textContent = 'Reproduciendo';
+            audio.play();
+            markActiveTrack();
+        }
+
+        document.addEventListener('click', (event) => {
+            const playTarget = event.target.closest('.play-track');
+            if (playTarget) {
+                playTrackById(playTarget.dataset.trackId);
+            }
+        });
+
+        playButton.addEventListener('click', () => {
+            if (audio.paused) {
+                playCurrent();
+            } else {
+                audio.pause();
+            }
+        });
+        document.getElementById('prev-button').addEventListener('click', () => playNext(-1));
+        document.getElementById('next-button').addEventListener('click', () => playNext(1));
+        document.getElementById('back-button').addEventListener('click', () => {
+            audio.currentTime = Math.max(0, audio.currentTime - 10);
+        });
+        document.getElementById('forward-button').addEventListener('click', () => {
+            audio.currentTime = Math.min(audio.duration || audio.currentTime + 10, audio.currentTime + 10);
+        });
+        volumeBar.addEventListener('input', () => {
+            audio.volume = Number(volumeBar.value);
+        });
+
+        // --- SEEK BAR ---
+        // Bandera para saber si el usuario esta arrastrando la bolita.
+        // Mientras es true, no actualizamos la barra desde timeupdate
+        // (evita que la bolita "salte" de vuelta a la posicion actual del audio).
+        let isSeeking = false;
+
+        seekBar.addEventListener('pointerdown', () => { isSeeking = true; });
+        seekBar.addEventListener('touchstart', () => { isSeeking = true; }, { passive: true });
+        seekBar.addEventListener('keydown', () => { isSeeking = true; });
+
+        // Mientras arrastra, actualizamos el display de tiempo pero NO el audio
+        // (asi se siente fluido). El audio salta cuando el usuario suelta.
+        seekBar.addEventListener('input', () => {
+            if (audio.duration) {
+                currentTime.textContent = formatTime((Number(seekBar.value) / 100) * audio.duration);
+            }
+        });
+
+        // Cuando suelta (o termina cambio con teclado), aplicar el salto al audio
+        const commitSeek = () => {
+            if (!isSeeking) return;
+            if (audio.duration) {
+                audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+            }
+            isSeeking = false;
+        };
+        seekBar.addEventListener('change', commitSeek);
+        seekBar.addEventListener('pointerup', commitSeek);
+        seekBar.addEventListener('touchend', commitSeek);
+        seekBar.addEventListener('pointercancel', () => { isSeeking = false; });
+        audio.addEventListener('play', () => {
+            playButton.innerHTML = pauseIconSVG;
+            playerState.textContent = 'Reproduciendo';
+            document.getElementById('loop-player').classList.add('is-active');
+            markActiveTrack();
+        });
+        audio.addEventListener('pause', () => {
+            playButton.innerHTML = playIconSVG;
+            playerState.textContent = audio.src ? 'Pausado' : 'Loop esta listo';
+            document.getElementById('loop-player').classList.remove('is-active');
+        });
+        audio.addEventListener('timeupdate', () => {
+            if (!isSeeking) {
+                currentTime.textContent = formatTime(audio.currentTime);
+                seekBar.value = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+            }
+            durationTime.textContent = formatTime(audio.duration);
+        });
+        audio.addEventListener('ended', () => playNext(1));
+
+        function showMessage(text, type = 'success') {
+            const messages = document.getElementById('messages');
+            messages.innerHTML = `<p class="message ${type}">${text}</p>`;
+        }
+
+        function updateCount() {
+            const count = document.querySelectorAll('.track-card').length;
+            const counter = document.querySelector('.section-heading .count-pill');
+            if (counter) counter.textContent = `${count} cancion(es)`;
+        }
+
+        function makeMiniTrack(track, label = '') {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'mini-track play-track';
+            button.dataset.trackId = track.id;
+            button.dataset.title = track.title;
+            button.dataset.url = track.audio_url;
+            button.textContent = `${label}${track.title}`;
+            return button;
+        }
+
+        function syncTrackTitle(track) {
+            document.querySelectorAll(`[data-track-id="${track.id}"]`).forEach((item) => {
+                item.dataset.title = track.title;
+                if (item.classList.contains('track-card')) {
+                    item.dataset.trackTitle = track.title;
+                    item.querySelector('h3').textContent = track.title;
+                    const playStrong = item.querySelector('.track-play strong');
+                    if (playStrong) playStrong.textContent = track.title;
+                    item.querySelector('.delete-track-form button').dataset.trackTitle = track.title;
+                } else if (item.classList.contains('mini-track')) {
+                    const prefix = item.closest('#favorites-list') ? '* ' : '';
+                    item.textContent = `${prefix}${track.title}`;
+                }
+            });
+            if (currentIndex >= 0 && queue[currentIndex]?.id === String(track.id)) {
+                playerTitle.textContent = track.title;
+            }
+            collectQueue();
+        }
+
+        function syncFavorites(track) {
+            const list = document.getElementById('favorites-list');
+            const empty = list.querySelector('.empty-favorites');
+            const existing = list.querySelector(`[data-track-id="${track.id}"]`);
+            if (track.favorite && !existing) {
+                if (empty) empty.remove();
+                list.appendChild(makeMiniTrack(track, '* '));
+            }
+            if (!track.favorite && existing) {
+                existing.remove();
+            }
+            if (!list.querySelector('.mini-track')) {
+                list.innerHTML = '<p class="muted empty-favorites">Marca canciones para verlas aqui.</p>';
+            }
+        }
+
+        function ensurePlaylistBox(playlist) {
+            let box = document.querySelector(`.playlist-box[data-playlist-id="${playlist.id}"]`);
+            if (box) return box;
+            box = document.createElement('div');
+            box.className = 'playlist-box';
+            box.dataset.playlistId = playlist.id;
+            box.innerHTML = `<h3>${playlist.name}</h3><div class="mini-list"><p class="muted">Sin canciones todavia.</p></div>`;
+            document.querySelector('.side-panel section:last-child').appendChild(box);
+            document.querySelectorAll('.playlist-add select').forEach((select) => {
+                const option = document.createElement('option');
+                option.value = playlist.id;
+                option.textContent = playlist.name;
+                select.appendChild(option);
+                select.disabled = false;
+                const addButton = select.closest('.playlist-add')?.querySelector('button[type="submit"]');
+                if (addButton) addButton.disabled = false;
+            });
+            return box;
+        }
+
+        function syncPlaylistTrack(playlist, track) {
+            const box = ensurePlaylistBox(playlist);
+            const list = box.querySelector('.mini-list');
+            const empty = list.querySelector('.muted');
+            if (empty) empty.remove();
+            if (!list.querySelector(`[data-track-id="${track.id}"]`)) {
+                list.appendChild(makeMiniTrack(track));
+            }
+        }
+
+        async function submitAjaxForm(form) {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            const data = await response.json();
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || 'No se pudo completar la accion.');
+            }
+            return data;
+        }
+
+        // Mostrar nombre del archivo seleccionado en el file-drop
+        document.querySelectorAll('.file-drop input[type="file"]').forEach((input) => {
+            const labelStrong = input.closest('.file-drop').querySelector('.file-drop__label strong');
+            const originalText = labelStrong.textContent;
+            input.addEventListener('change', () => {
+                if (input.files && input.files[0]) {
+                    labelStrong.textContent = input.files[0].name;
+                } else {
+                    labelStrong.textContent = originalText;
+                }
+            });
+        });
+
+        document.querySelectorAll('.convert-form').forEach((form) => {
+            form.addEventListener('submit', () => {
+                const note = document.getElementById('processing-note');
+                const button = form.querySelector('button[type="submit"]');
+                if (note) {
+                    note.classList.add('is-visible');
+                }
+                if (button) {
+                    button.disabled = true;
+                    button.textContent = 'Procesando...';
+                }
+            });
+        });
+        document.querySelectorAll('.ajax-form').forEach((form) => {
+            if (form.classList.contains('convert-form')) return;
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const button = form.querySelector('button[type="submit"]');
+                const originalText = button ? button.innerHTML : '';
+                if (form.dataset.action === 'delete') {
+                    const title = button ? button.dataset.trackTitle : 'esta cancion';
+                    if (!confirm(`Eliminar "${title}" de Loop? Esta accion no se puede deshacer.`)) {
+                        return;
+                    }
+                }
+                if (button) {
+                    button.disabled = true;
+                    button.textContent = 'Guardando...';
+                }
+                try {
+                    const data = await submitAjaxForm(form);
+                    if (data.track && form.dataset.action === 'update') {
+                        syncTrackTitle(data.track);
+                        showMessage(`"${data.track.title}" fue actualizada.`);
+                    }
+                    if (data.track && form.dataset.action === 'favorite') {
+                        const favButton = form.querySelector('.icon-button');
+                        const favLabel = favButton.querySelector('span');
+                        favButton.classList.toggle('is-active', data.track.favorite);
+                        if (favLabel) favLabel.textContent = data.track.favorite ? 'Favorito' : 'Marcar';
+                        syncFavorites(data.track);
+                        showMessage(data.track.favorite ? 'Agregada a favoritos.' : 'Quitada de favoritos.');
+                    }
+                    if (data.playlist && form.dataset.action === 'create-playlist') {
+                        ensurePlaylistBox(data.playlist);
+                        form.reset();
+                        showMessage(`Playlist "${data.playlist.name}" creada.`);
+                    }
+                    if (data.playlist && data.track && form.dataset.action === 'add-playlist') {
+                        syncPlaylistTrack(data.playlist, data.track);
+                        showMessage(`"${data.track.title}" agregada a "${data.playlist.name}".`);
+                    }
+                    if (form.dataset.action === 'delete') {
+                        const card = form.closest('.track-card');
+                        const trackId = data.track_id;
+                        if (currentIndex >= 0 && queue[currentIndex]?.id === String(trackId)) {
+                            audio.pause();
+                            audio.removeAttribute('src');
+                            currentIndex = -1;
+                            playerTitle.textContent = 'Elige una cancion';
+                            playerState.textContent = 'Loop esta listo';
+                        }
+                        document.querySelectorAll(`[data-track-id="${trackId}"]`).forEach((item) => {
+                            if (!item.classList.contains('track-card')) item.remove();
+                        });
+                        if (card) card.remove();
+                        updateCount();
+                        collectQueue();
+                        showMessage('Cancion eliminada.');
+                    }
+                } catch (error) {
+                    showMessage(error.message, 'error');
+                } finally {
+                    if (button && form.dataset.action !== 'delete') {
+                        button.disabled = false;
+                        button.innerHTML = originalText;
+                    }
+                }
+            });
+        });
+        collectQueue();
+    </script>
+</body>
+</html>

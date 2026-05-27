@@ -1,0 +1,52 @@
+COMO ABRIR LOOP
+
+1. Descomprime el ZIP.
+2. Abre la carpeta descomprimida.
+3. Haz doble clic en ABRIR_POP_UP.bat.
+4. Cuando cargue, abre este enlace en Chrome:
+
+   http://127.0.0.1:8000/
+
+5. Te aparecera la pantalla de inicio de sesion. Tienes dos opciones:
+
+   a) CREAR CUENTA CON USUARIO Y CONTRASENA:
+      - Haz clic en "Crear una cuenta".
+      - Elige un nombre de usuario (minimo 6 caracteres).
+      - Elige una contrasena (minimo 8 caracteres).
+      - Listo, ya estas dentro.
+
+   b) ENTRAR CON GOOGLE:
+      - Necesitas configurar Google una sola vez.
+      - Lee el archivo CONFIGURAR_GOOGLE.txt para hacerlo.
+      - Si no quieres usar Google, simplemente ignora ese botón y usa la opcion (a).
+
+La musica, favoritos y playlists quedan guardados en db.sqlite3
+asociados a tu cuenta.
+No borres db.sqlite3 si quieres conservar tus canciones y playlists.
+
+Ahora puedes convertir de dos formas:
+
+- Pegando una URL de YouTube u otra web compatible.
+- Subiendo un archivo MP4.
+
+Usa URLs de videos publicos y donde tengas permiso para descargar el audio.
+Si una URL de YouTube no carga o YouTube la bloquea, prueba otro enlace publico o sube el MP4.
+Mientras convierte, el boton dira "Procesando..."; espera a que vuelva la pagina.
+
+CRUD DE MUSICA
+
+- Crear: convierte una URL o sube un MP4.
+- Leer: tus canciones aparecen en "Mi musica".
+- Actualizar: cambia el nombre de una cancion y presiona "Actualizar".
+- Eliminar: presiona "Eliminar" y confirma solo si deseas borrarla.
+
+REPRODUCTOR
+
+- Usa la barra inferior para pausar, continuar, adelantar, retroceder y cambiar volumen.
+- Puedes reproducir desde "Mi musica", "Favoritos" o cualquier playlist.
+- Editar, marcar favorito, crear playlist, agregar a playlist y eliminar no recargan la pagina, asi que la musica no se corta.
+
+CERRAR SESION
+
+- Arriba a la derecha, haz clic en "Cerrar sesion".
+- Para entrar de nuevo, vuelve a http://127.0.0.1:8000/ y entra con tu usuario/contrasena.

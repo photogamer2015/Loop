@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loop &middot; {% block title %}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'popup/styles.css' %}">
+</head>
+<body class="auth-body">
+    <div class="bg-orb bg-orb--one"></div>
+    <div class="bg-orb bg-orb--two"></div>
+    <div class="bg-orb bg-orb--three"></div>
+
+    <main class="auth-shell">
+        <section class="auth-panel">
+            <div class="auth-brand">
+                <div class="brand-mark brand-mark--lg" aria-hidden="true"><span>L</span></div>
+                <p class="eyebrow">Loop / Audio Lab</p>
+            </div>
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+</body>
+</html>
