@@ -35,7 +35,7 @@ def download_url_as_mp3(url):
         'fragment_retries': 3,
         'source_address': '0.0.0.0',  # Force IPv4 to avoid IPv6 block
         'extractor_args': {
-            'youtube': ['player_client=ios']
+            'youtube': ['player_client=tv']
         },
     }
 
