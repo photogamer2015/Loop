@@ -33,11 +33,15 @@ def download_url_as_mp3(url):
         'socket_timeout': 25,
         'retries': 3,
         'fragment_retries': 3,
-        'source_address': '0.0.0.0',  # Force IPv4 to avoid IPv6 block
+        'source_address': '0.0.0.0',
         'extractor_args': {
             'youtube': ['player_client=tv']
         },
     }
+
+    cookies_path = settings.BASE_DIR / 'cookies.txt'
+    if cookies_path.exists():
+        options['cookiefile'] = str(cookies_path)
 
     try:
         with YoutubeDL(options) as ydl:
